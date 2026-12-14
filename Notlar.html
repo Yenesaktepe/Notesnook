@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Notlar</title>
+<meta name="claude:search" content="Notlar, iOS Apple Notes tarzı bir not alma uygulaması. Klasörler, arama, sabitleme, kalın/italik/madde işareti/yapılacaklar listesi ile not yazılır. iPhone, iPad ve Mac ekranlarına uyum sağlar; iPhone'da altta tek satırlık gezinme paneli klasörleri, klasör içindeki notları ve notun alt notlarını gösterir, uzun basarak silinir; notlara liste, tablo, anket, bağlantı ve dosya eklenebilir; klasörlerin altına alt klasör, notların içinde istenen yere alt not eklenir ve hepsi silinebilir; notlar tek satırdır, ayarlardan iki satıra geçilir; açık ve koyu temayı destekler.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f2f2f7;--panel:#fff;--side:#f2f2f7;--text:#1c1c1e;--sub:#8e8e93;--sep:rgba(60,60,67,.18);--acc:#e8a200;--sel:#ffe9a8;--box-sizing:border-box;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--panel:#1c1c1e;--side:#000;--text:#fff;--sub:#8e8e93;--sep:rgba(84,84,88,.6);--acc:#ffd60a;--sel:#4a3d00}}
+:root[data-theme="dark"]{--bg:#000;--panel:#1c1c1e;--side:#000;--text:#fff;--sub:#8e8e93;--sep:rgba(84,84,88,.6);--acc:#ffd60a;--sel:#4a3d00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;font-weight:400;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+button{font:inherit;color:var(--acc);background:none;border:0;padding:8px;cursor:pointer;border-radius:8px}
+button:active{opacity:.5}
+#app{display:grid;grid-template-columns:230px 320px 1fr;height:100%}
+.col{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--sep)}
+#side{background:var(--side);padding:16px 10px}
+h1{font-size:30px;font-weight:600;margin:8px 8px 14px;letter-spacing:-.6px}
+.folder{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:2px}
+.folder.on{background:var(--sel)}
+.folder span:last-child{color:var(--sub);font-size:15px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px}
+.bar h2{margin:0;font-size:26px;font-weight:600;letter-spacing:-.5px}
+input[type=search]{margin:6px 14px 8px;padding:9px 12px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font:inherit;width:calc(100% - 28px);outline:0}
+#list{overflow:auto;flex:1;padding:0 14px}
+.note{padding:10px 12px;border-radius:12px;cursor:pointer;margin-bottom:2px}
+.note.on{background:var(--sel)}
+.note b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note small{color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{color:var(--sub);font-size:13px;text-transform:uppercase;margin:12px 4px 4px}
+#ed{border-right:0}
+.tools{display:flex;align-items:center;gap:2px;padding:8px 10px;border-bottom:1px solid var(--sep);flex-wrap:wrap}
+.tools .sp{flex:1}
+#back{display:none}
+#body{flex:1;overflow:auto;padding:20px 28px;outline:0;font-size:17px;line-height:1.6;font-weight:400;max-width:820px;width:100%;margin:0 auto}
+#date{text-align:center;color:var(--sub);font-size:13px;padding-top:10px}
+#body div.todo{display:flex;gap:8px;align-items:flex-start}
+.todo i{flex:none;width:22px;height:22px;border:2px solid var(--acc);border-radius:50%;margin-top:3px;cursor:pointer}
+.todo.done i{background:var(--acc)}
+.todo.done span{color:var(--sub);text-decoration:line-through}
+.empty{margin:auto;color:var(--sub)}
+#body:empty:before{content:"Not yaz…";color:var(--sub)}
+#dock{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--dock);flex-direction:row;align-items:center;background:var(--panel);border-top:1px solid var(--sep);z-index:6}
+#dock .row{flex:1;min-width:0;align-items:center;display:flex;gap:8px;overflow-x:auto;padding:2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#dock .row::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:14px;background:var(--bg);white-space:nowrap;font-size:15px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.chip.on{background:var(--sel)}
+.chip.add{color:var(--acc);font-size:20px;line-height:1.2;padding:6px 16px}
+.note-chip{max-width:180px}
+#app{--dock:60px}
+#app.two{--dock:84px}
+#app.two .note-chip{width:150px;padding:7px 12px}
+.plus{font-size:26px;line-height:1;padding:4px 12px}
+#set,#sh{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;align-items:center;justify-content:center}
+#set.on,#sh.on{display:flex}
+#set .card,#sh .card{background:var(--panel);border-radius:16px;padding:20px;width:min(340px,90vw)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--sep);position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:#34c759}
+.sw.on:after{left:22px}
+#plusb{flex:none;margin:0 4px 0 12px}
+.sepv{flex:none;width:1px;height:22px;background:var(--sep)}
+#shc h3{margin:0 0 8px;font-size:20px}
+#shc input,#shc textarea{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font:inherit;margin:6px 0;outline:0}
+#shc .mi{display:block;width:100%;text-align:left;padding:13px 4px;border-bottom:1px solid var(--sep);border-radius:0;color:var(--text)}
+#body a{color:var(--acc)}
+#body img{max-width:100%;border-radius:10px}
+#body table{border-collapse:collapse;width:100%;margin:8px 0}
+#body td{border:1px solid var(--sep);padding:6px 8px;min-width:60px}
+.poll,.file{border:1px solid var(--sep);border-radius:12px;padding:10px 12px;margin:8px 0}
+.opt{position:relative;display:flex;justify-content:space-between;padding:8px 10px;margin:4px 0;border-radius:8px;background:var(--bg);cursor:pointer;overflow:hidden}
+.opt.me{outline:2px solid var(--acc)}
+.opt i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--sel)}
+.opt span{position:relative}
+#dock{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
+#dock .chip{background:none}
+#dock .note-chip{background:var(--panel);box-shadow:0 0 0 .5px var(--sep)}
+#dock .note-chip.on{background:var(--sel)}
+.note b,.chip b{font-weight:500}
+.sec{font-size:12px;font-weight:500;letter-spacing:.04em}
+.sub{display:flex;justify-content:space-between;align-items:center;margin:4px 0;padding:9px 2px;border-bottom:1px solid var(--sep);color:var(--acc);cursor:pointer;-webkit-user-select:none;user-select:none}
+.sub:after{content:"›";color:var(--sub);font-size:20px}
+.chip,.note,.folder{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chip:active,.note:active,.folder:active{opacity:.6}
+.fchip{font-weight:600}
+.chip.back{background:none;color:var(--acc);padding:6px}
+#dock{background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@media (max-width:700px){#set,#sh{align-items:flex-end}#set .card,#sh .card{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+.chip b,.chip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip small{color:var(--sub);font-size:12px}
+@media (max-width:1000px){#app{grid-template-columns:300px 1fr;position:relative}#side{display:none}#app.show-side #side{display:flex;position:absolute;left:0;top:0;bottom:0;width:260px;z-index:5;box-shadow:4px 0 20px rgba(0,0,0,.2)}}
+@media (min-width:1001px){#menu{display:none}}
+@media (max-width:700px){
+#app{display:block;position:relative}
+.col{position:absolute;inset:0 0 var(--dock) 0;border:0}
+#ed{transform:translateX(100%);transition:transform .25s}
+#app.open #ed{transform:none}
+#back{display:inline-block}
+#body{padding:16px}
+#side,#app.show-side #side{display:none}
+#menu{visibility:hidden}
+#dock{display:flex}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="col" id="side"><h1>Klasörler</h1><div id="folders"></div>
+  <button class="plus" onclick="addFolder()" title="Yeni klasör" style="align-self:flex-start">+</button></div>
+ <div class="col" id="mid">
+  <div class="bar"><button id="menu" onclick="app.classList.toggle('show-side')" style="padding-left:0">‹ Klasörler</button><span><button onclick="openSet()">Ayarlar</button><button class="plus" onclick="addMenu()" title="Ekle">+</button></span></div>
+  <div class="bar" style="padding-top:0"><h2 id="ftitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Tüm Notlar</h2><button id="fdel" onclick="delFolder()" style="color:#ff3b30;display:none">Sil</button></div>
+  <input type="search" id="q" placeholder="Ara">
+  <div id="list"></div>
+ </div>
+ <div class="col" id="ed">
+  <div class="tools">
+   <button id="back" onclick="app.classList.remove('open');render()">‹ Notlar</button>
+   <button onclick="fmt('bold')"><b>B</b></button><button onclick="fmt('italic')"><i>I</i></button><button onclick="fmt('underline')"><u>U</u></button>
+   <button onclick="insMenu()">Ekle</button><button onclick="newSub()">Alt not</button>
+   <span class="sp"></span>
+   <button onclick="pin()">Sabitle</button><button onclick="del()" style="color:#ff3b30">Sil</button>
+  </div>
+  <div id="date"></div><div id="kin" style="display:flex;gap:6px;flex-wrap:wrap;padding:4px 20px;justify-content:center"></div>
+  <div id="body" contenteditable="true" oninput="save()"></div>
+ </div>
+ <div id="dock"><button class="chip add" id="plusb" onclick="addMenu()">+</button><div class="row" id="drow"><span id="dfolders" style="display:contents"></span><span class="sepv"></span><span id="dnotes" style="display:contents"></span></div></div>
+</div>
+<div id="set" onclick="if(event.target===this)closeSet()"><div class="card"><h2 style="margin:0">Ayarlar</h2><div class="row2"><span>Notları iki satır göster</span><div class="sw" id="sw" onclick="toggleTwo()"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 8px">Silmek için bir klasöre veya nota uzun bas (Mac'te sağ tıkla).</p><button onclick="closeSet()" style="padding-left:0">Bitti</button></div></div>
+<div id="sh" onclick="if(event.target===this)closeSh()"><div class="card" id="shc"></div></div>
+<script>
+const $=id=>document.getElementById(id),app=$('app');
+let S={notes:[],folders:['Notlar'],cur:null,f:'__all',two:false};
+try{const r=localStorage.getItem('notlar-v1');if(r)S=JSON.parse(r)}catch(e){}
+if(!S.notes.length){S.notes.push({id:Date.now(),html:'<div>Hoş geldin!</div><div>İlk notunu yaz, klasörlere ayır, önemli olanları sabitle.</div>',folder:'Notlar',pin:false,t:Date.now()});S.cur=S.notes[0].id}
+function persist(){try{localStorage.setItem('notlar-v1',JSON.stringify(S))}catch(e){}}
+function txt(h){const d=document.createElement('div');d.innerHTML=h.replace(/<\/(div|p|li)>/g,'\n');return d.textContent.trim().split('\n')}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function cur(){return S.notes.find(n=>n.id===S.cur)}
+function render(){
+ app.classList.toggle('two',!!S.two);$('sw').classList.toggle('on',!!S.two);
+ const q=$('q').value.toLowerCase();
+ const fl=[['__all','Tüm Notlar'],...fsorted().map(f=>[f,f.split('/').pop(),f.split('/').length-1])];
+ $('folders').innerHTML=fl.map(([k,n])=>`<div class="folder ${S.f===k?'on':''}" onclick="setF('${esc(k).replace(/'/g,"\\'")}')"><span>${esc(n)}</span><span>${S.notes.filter(x=>k==='__all'||x.folder===k).length}</span></div>`).join('');
+ $('folders').innerHTML=fl.map(([k,n,d],i)=>`<div class="folder ${S.f===k?'on':''}" style="padding-left:${12+(d||0)*16}px" onclick="dF(${i})"><span>${esc(n)}</span><span>${S.notes.filter(x=>k==='__all'||x.folder===k).length}</span></div>`).join('');
+ $('ftitle').textContent=S.f==='__all'?'Tüm Notlar':S.f.split('/').join(' › ');$('fdel').style.display=S.f==='__all'?'none':'';
+ const cc=cur(),par=cc&&cc.parent?S.notes.find(x=>x.id===cc.parent):null;
+ $('kin').innerHTML=cc?(par?'<button class="chip" onclick="openN('+par.id+')">‹ '+esc(txt(par.html)[0]||'Not')+'</button>':'')+S.notes.filter(x=>x.parent===cc.id&&!cc.html.includes('data-n="'+x.id+'"')).map(x=>'<button class="chip" onclick="openN('+x.id+')">'+esc(txt(x.html)[0]||'Alt not')+'</button>').join(''):'';
+ const ns=tree(S.notes.filter(n=>(S.f==='__all'||n.folder===S.f)&&txt(n.html).join(' ').toLowerCase().includes(q)).sort((a,b)=>b.pin-a.pin||b.t-a.t));
+ const row=n=>{const l=txt(n.html);return `<div class="note ${n.id===S.cur?'on':''}" style="margin-left:${(n._d||0)*16}px" onclick="openN(${n.id})"><b>${esc(l[0]||'Yeni Not')}</b>${S.two?`<small>${new Date(n.t).toLocaleDateString('tr-TR')} ${esc(l[1]||'Ek metin yok')}</small>`:''}</div>`};
+ const p=ns.filter(n=>n._p),o=ns.filter(n=>!n._p);
+ $('list').innerHTML=(p.length?'<div class="sec">Sabitlenenler</div>'+p.map(row).join(''):'')+(p.length&&o.length?'<div class="sec">Diğer</div>':'')+o.map(row).join('')||'<p class="empty" style="text-align:center;margin-top:40px">Not yok</p>';
+ const sl=[...document.querySelectorAll('#dock .row')].map(r=>r.scrollLeft);
+ $('dfolders').innerHTML=fl.map(([k,n],i)=>`<div class="chip ${S.f===k?'on':''}" onclick="dF(${i})">${esc(n)}</div>`).join('');
+ $('dnotes').innerHTML=[...ns].sort((a,b)=>a.id-b.id).map(n=>{const l=txt(n.html);return `<div class="chip note-chip ${n.id===S.cur?'on':''}" onclick="openN(${n.id})"><b>${n.parent?'› ':''}${esc(l[0]||'Yeni Not')}</b>${S.two?`<small>${esc(l[1]||'Ek metin yok')}</small>`:''}</div>`}).join('');
+ document.querySelectorAll('#dock .row').forEach((r,i)=>r.scrollLeft=sl[i]||0);
+ renderDock(sl[0]||0);
+ const c=cur();$('body').contentEditable=!!c;
+ if(c&&document.activeElement!==$('body')){$('body').innerHTML=c.html;fixSubs()}
+ if(!c)$('body').innerHTML='';
+ $('date').textContent=c?new Date(c.t).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'}):'';
+}
+function setF(f){S.f=f;app.classList.remove('show-side','open');persist();render()}
+function dF(i){setF(i===0?'__all':fsorted()[i-1])}
+function openN(id){S.cur=id;$('body').blur();app.classList.add('open');persist();render()}
+function newNote(){const n={id:Date.now(),html:'',folder:S.f==='__all'?S.folders[0]:S.f,pin:false,t:Date.now()};S.notes.push(n);S.cur=n.id;persist();app.classList.add('open');$('body').innerHTML='';render();const dr=$('drow');dr.scrollLeft=dr.scrollWidth;$('body').focus()}
+function save(){const c=cur();if(!c)return;c.html=$('body').innerHTML;c.t=Date.now();persist();
+ const sc=$('list').scrollTop;render();$('list').scrollTop=sc}
+function fmt(c){$('body').focus();document.execCommand(c);save()}
+function todo(){$('body').focus();document.execCommand('insertHTML',false,'<div class="todo"><i contenteditable="false"></i><span>&#8203;</span></div>');save()}
+$('body').addEventListener('click',e=>{if(e.target.tagName==='I'&&e.target.parentNode.classList.contains('todo')){e.target.parentNode.classList.toggle('done');save()}});
+function pin(){const c=cur();if(c){c.pin=!c.pin;persist();render()}}
+function del(){const c=cur();if(!c)return;if(!$('delc')){const b=event.target;b.textContent='Sil?';b.id='delc';setTimeout(()=>{b.textContent='Sil';b.removeAttribute('id')},2500);return}
+ const dead=new Set([c.id]);let ch=1;while(ch){ch=0;S.notes.forEach(n=>{if(n.parent&&dead.has(n.parent)&&!dead.has(n.id)){dead.add(n.id);ch=1}})}S.notes=S.notes.filter(n=>!dead.has(n.id));S.cur=S.notes.length?S.notes[0].id:null;app.classList.remove('open');persist();render()}
+function addFolder(){folderForm()}
+function openSet(){$('set').classList.add('on')}
+function closeSet(){$('set').classList.remove('on')}
+function toggleTwo(){S.two=!S.two;persist();render()}
+function fixSubs(){$('body').querySelectorAll('.sub').forEach(e=>{const n=S.notes.find(x=>x.id===+e.dataset.n);if(!n){e.remove();return}const t=txt(n.html)[0]||'Yeni Not',s=e.querySelector('span');if(s&&s.textContent!==t)s.textContent=t})}
+function newSub(){const c=cur();if(!c)return;const n={id:Date.now(),html:'',folder:c.folder,pin:false,t:Date.now(),parent:c.id};if(n.id===c.id)n.id++;S.notes.push(n);restore();document.execCommand('insertHTML',false,'<div class="sub" contenteditable="false" data-n="'+n.id+'"><span>Yeni Not</span></div><div><br></div>');c.html=$('body').innerHTML;c.t=Date.now();S.cur=n.id;persist();app.classList.add('open');$('body').innerHTML='';render();const dr=$('drow');dr.scrollLeft=dr.scrollWidth;$('body').focus()}
+$('body').addEventListener('click',e=>{const s=e.target.closest('.sub');if(s)openN(+s.dataset.n)});
+let dkey='';
+function inNote(){return app.classList.contains('open')&&cur()}
+function dchip(c,o,h){return '<div class="chip '+c+'" onclick="'+o+'">'+h+'</div>'}
+function fchip(f){return dchip('fchip','dF('+(fsorted().indexOf(f)+1)+')',esc(f.split('/').pop()))}
+function nchip(n){const l=txt(n.html);return dchip('note-chip'+(n.id===S.cur?' on':''),'openN('+n.id+')','<b>'+esc(l[0]||'Yeni Not')+'</b>'+(S.two?'<small>'+esc(l[1]||'Ek metin yok')+'</small>':''))}
+function renderDock(ps){const note=inNote();let bk='',a='',b='',key;
+ if(note){const par=note.parent?S.notes.find(x=>x.id===note.parent):null;bk=dchip('back','goUp()','‹ '+esc(par?(txt(par.html)[0]||'Not'):note.folder.split('/').pop()));b=S.notes.filter(x=>x.parent===note.id).sort((x,y)=>x.id-y.id).map(x=>nchip(x)).join('');key='n'+note.id}
+ else if(S.f==='__all'){a=fsorted().filter(f=>!f.includes('/')).map(f=>fchip(f)).join('');key='root'}
+ else{const d=S.f.split('/').length,par=d>1?S.f.split('/').slice(0,-1).join('/'):'';bk=dchip('back','goUp()','‹ '+esc(par?par.split('/').pop():'Klasörler'));a=fsorted().filter(f=>f.startsWith(S.f+'/')&&f.split('/').length===d+1).map(f=>fchip(f)).join('');b=S.notes.filter(x=>x.folder===S.f&&!x.parent).sort((x,y)=>x.id-y.id).map(x=>nchip(x)).join('');key='f'+S.f}
+ if(!a&&!b)b='<span class="chip" style="background:none;color:var(--sub)">Boş</span>';
+ $('dfolders').innerHTML=bk+a;$('dnotes').innerHTML=b;
+ document.querySelector('#drow .sepv').style.display=(bk||a)&&b?'':'none';
+ $('drow').scrollLeft=key===dkey?ps:0;dkey=key}
+function goUp(){const n=inNote();if(n){const par=n.parent?S.notes.find(x=>x.id===n.parent):null;if(par){S.cur=par.id;persist();render()}else{app.classList.remove('open');render()}}else if(S.f!=='__all')setF(S.f.includes('/')?S.f.split('/').slice(0,-1).join('/'):'__all')}
+function addMenu(){const m=matchMedia('(max-width:700px)').matches,it=[];if(m&&inNote())it.push(['Yeni alt not','newSub()']);else{it.push(['Yeni not','newNote()']);it.push(['Yeni klasör','folderForm(0)']);if(S.f!=='__all')it.push(['Yeni alt klasör','folderForm(1)'])}sheet('Ekle',it.map(([a,b])=>`<button class="mi" onclick="closeSh();${b}">${a}</button>`).join(''))}
+let dtgt=null,lpT=null,lpX=0,lpY=0,lpFired=false;
+function kids(id){const s=new Set([id]);let c=1;while(c){c=0;S.notes.forEach(n=>{if(n.parent&&s.has(n.parent)&&!s.has(n.id)){s.add(n.id);c=1}})}s.delete(id);return [...s]}
+function delTarget(el){const c=el.closest&&el.closest('.note,.note-chip,.folder,.fchip');if(!c)return null;const o=c.getAttribute('onclick')||'';let m=o.match(/openN\((\d+)\)/);if(m)return {t:'n',id:+m[1]};m=o.match(/dF\((\d+)\)/);if(m&&+m[1]>0)return {t:'f',f:fsorted()[+m[1]-1]};return null}
+function delBtns(){return '<button onclick="doDel()" style="color:#ff3b30;padding-left:0">Sil</button> <button onclick="closeSh()">Vazgeç</button>'}
+function askDel(t){dtgt=t;if(t.t==='n'){const n=S.notes.find(x=>x.id===t.id);if(!n)return;const k=kids(t.id).length;sheet('Notu sil','<p>“'+esc(txt(n.html)[0]||'Yeni Not')+'”'+(k?' ve '+k+' alt not':'')+' silinecek.</p>'+delBtns())}else{if(!t.f)return;const ff=S.folders.filter(x=>x===t.f||x.startsWith(t.f+'/')),k=S.notes.filter(x=>ff.includes(x.folder)).length;sheet('Klasörü sil','<p>“'+esc(t.f.split('/').pop())+'” klasörü, alt klasörleri ve içindeki '+k+' not silinecek.</p>'+delBtns())}}
+function doDel(){const t=dtgt;if(!t)return;let dead;if(t.t==='n')dead=new Set([t.id,...kids(t.id)]);else{const ff=S.folders.filter(x=>x===t.f||x.startsWith(t.f+'/'));dead=new Set(S.notes.filter(x=>ff.includes(x.folder)).map(x=>x.id));S.folders=S.folders.filter(x=>!ff.includes(x));if(!S.folders.length)S.folders=['Notlar'];if(ff.includes(S.f))S.f=t.f.includes('/')?t.f.split('/').slice(0,-1).join('/'):'__all'}S.notes=S.notes.filter(n=>!dead.has(n.id));if(dead.has(S.cur)){S.cur=S.notes.length?S.notes[0].id:null;app.classList.remove('open')}dtgt=null;persist();closeSh();render()}
+document.addEventListener('pointerdown',e=>{lpFired=false;const t=delTarget(e.target);if(!t)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;if(navigator.vibrate)navigator.vibrate(15);askDel(t)},550)});
+document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);lpT=null}});
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{clearTimeout(lpT);lpT=null}));
+document.addEventListener('click',e=>{if(lpFired){e.stopPropagation();e.preventDefault();lpFired=false}},true);
+document.addEventListener('contextmenu',e=>{const t=delTarget(e.target);if(t){e.preventDefault();lpFired=false;askDel(t)}});
+function fsorted(){return [...S.folders].sort((a,b)=>a.split('/').join('\u0001').localeCompare(b.split('/').join('\u0001')))}
+function tree(l){const ids=new Set(l.map(n=>n.id)),out=[];const add=(n,d,p)=>{n._d=d;n._p=p;out.push(n);l.filter(c=>c.parent===n.id).forEach(c=>add(c,d+1,p))};l.filter(n=>!n.parent||!ids.has(n.parent)).forEach(r=>add(r,0,r.pin));return out}
+function newSubOld(){const c=cur();if(!c)return;const n={id:Date.now(),html:'',folder:c.folder,pin:false,t:Date.now(),parent:c.id};S.notes.push(n);S.cur=n.id;persist();app.classList.add('open');$('body').innerHTML='';render();const dr=$('drow');dr.scrollLeft=dr.scrollWidth;$('body').focus()}
+function delFolder(){if(S.f==='__all')return;const f=S.f,ff=S.folders.filter(x=>x===f||x.startsWith(f+'/')),n=S.notes.filter(x=>ff.includes(x.folder)).length;sheet('Klasörü sil','<p>“'+esc(f.split('/').pop())+'” klasörü, alt klasörleri ve içindeki '+n+' not silinecek.</p><button onclick="doDelF()" style="color:#ff3b30;padding-left:0">Sil</button> <button onclick="closeSh()">Vazgeç</button>')}
+function doDelF(){const f=S.f,ff=S.folders.filter(x=>x===f||x.startsWith(f+'/')),dead=new Set(S.notes.filter(x=>ff.includes(x.folder)).map(x=>x.id));S.notes=S.notes.filter(x=>!dead.has(x.id));S.folders=S.folders.filter(x=>!ff.includes(x));if(!S.folders.length)S.folders=['Notlar'];S.f='__all';if(dead.has(S.cur))S.cur=S.notes.length?S.notes[0].id:null;app.classList.remove('open');persist();closeSh();render()}
+let rng=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('body').contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange()});
+function restore(){const b=$('body');b.focus();const s=getSelection();s.removeAllRanges();if(rng&&b.contains(rng.startContainer))s.addRange(rng);else{const r=document.createRange();r.selectNodeContents(b);r.collapse(false);s.addRange(r)}}
+function ins(h){if(!cur())return;restore();document.execCommand('insertHTML',false,h+'<div><br></div>');save();closeSh()}
+function sheet(t,h){$('shc').innerHTML='<h3>'+t+'</h3>'+h;$('sh').classList.add('on')}
+function closeSh(){$('sh').classList.remove('on')}
+function addMenuOld(){sheet('Ekle','<button class="mi" onclick="closeSh();newNote()">Yeni not</button><button class="mi" onclick="folderForm(0)">Yeni klasör</button>'+(S.f!=='__all'?'<button class="mi" onclick="folderForm(1)">Yeni alt klasör</button>':''))}
+let fpar='';function folderForm(sub){fpar=sub?S.f:'';sheet(sub?'Yeni alt klasör':'Yeni klasör','<input id="fi" placeholder="Klasör adı"><button onclick="mkFolder()" style="padding-left:0">Ekle</button>');setTimeout(()=>$('fi').focus(),60)}
+function mkFolder(){let n=$('fi').value.trim().replace(/\//g,'');if(!n)return;if(fpar)n=fpar+'/'+n;if(!S.folders.includes(n))S.folders.push(n);S.f=n;app.classList.remove('open');persist();closeSh();render()}
+function insMenu(){if(!cur())return;sheet('Ekle',[['Madde listesi','ul'],['Numaralı liste','ol'],['Yapılacaklar','todo'],['Tablo','table'],['Anket','poll'],['Bağlantı','link'],['Dosya','file'],['Alt not','sub']].map(([a,b])=>`<button class="mi" onclick="insKind('${b}')">${a}</button>`).join(''))}
+function insKind(k){
+ if(k==='sub'){closeSh();newSub()}
+ else if(k==='ul'||k==='ol'){closeSh();restore();document.execCommand(k==='ul'?'insertUnorderedList':'insertOrderedList');save()}
+ else if(k==='todo'){closeSh();restore();todo()}
+ else if(k==='table')sheet('Tablo','<input id="tr" type="number" min="1" max="12" value="3" placeholder="Satır"><input id="tc" type="number" min="1" max="6" value="3" placeholder="Sütun"><button onclick="mkTable()" style="padding-left:0">Ekle</button>');
+ else if(k==='poll')sheet('Anket','<input id="pq" placeholder="Soru"><textarea id="po" rows="4" placeholder="Her satıra bir seçenek"></textarea><button onclick="mkPoll()" style="padding-left:0">Ekle</button>');
+ else if(k==='link')sheet('Bağlantı','<input id="lu" placeholder="Adres"><input id="lt" placeholder="Başlık (isteğe bağlı)"><button onclick="mkLink()" style="padding-left:0">Ekle</button>');
+ else if(k==='file')sheet('Dosya','<input type="file" onchange="pickFile(this)"><p style="color:var(--sub);margin:4px 0">En fazla 1 MB</p>');
+}
+function mkTable(){const r=Math.min(12,Math.max(1,+$('tr').value||3)),c=Math.min(6,Math.max(1,+$('tc').value||3));ins('<table>'+('<tr>'+'<td><br></td>'.repeat(c)+'</tr>').repeat(r)+'</table>')}
+function mkPoll(){const q=$('pq').value.trim(),o=$('po').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);if(!q||o.length<2)return;ins('<div class="poll" contenteditable="false"><b>'+esc(q)+'</b>'+o.map(x=>'<div class="opt"><i></i><span>'+esc(x)+'</span><span class="c">0</span></div>').join('')+'</div>')}
+function mkLink(){let u=$('lu').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/"/g,'%22');ins('<a href="'+u+'" target="_blank" rel="noopener">'+esc($('lt').value.trim()||u)+'</a>&nbsp;')}
+function pickFile(i){const f=i.files[0];if(!f)return;if(f.size>1048576){sheet('Dosya çok büyük','<p>En fazla 1 MB.</p><button onclick="closeSh()" style="padding-left:0">Tamam</button>');return}const r=new FileReader();r.onload=()=>{const u=r.result;if(f.type.startsWith('image/'))ins('<img src="'+u+'">');else ins('<div class="file" contenteditable="false"><a class="fa" href="'+u+'" download="'+esc(f.name).replace(/"/g,'')+'">'+esc(f.name)+'</a> <small>'+Math.max(1,Math.round(f.size/1024))+' KB</small></div>')};r.readAsDataURL(f)}
+function setC(x,d){const c=x.querySelector('.c');c.textContent=Math.max(0,+c.textContent+d)}
+function vote(o){const ps=[...o.parentNode.querySelectorAll('.opt')],was=o.classList.contains('me');ps.forEach(x=>{if(x.classList.contains('me')){x.classList.remove('me');setC(x,-1)}});if(!was){o.classList.add('me');setC(o,1)}const t=ps.reduce((s,x)=>s+ +x.querySelector('.c').textContent,0);ps.forEach(x=>x.querySelector('i').style.width=(t?Math.round(+x.querySelector('.c').textContent/t*100):0)+'%');save()}
+$('body').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(a.classList.contains('fa')){const t=document.createElement('a');t.href=a.href;t.download=a.download;t.click()}else window.open(a.href,'_blank','noopener')}const o=e.target.closest('.opt');if(o)vote(o)});
+$('q').oninput=render;
+render();
+</script>
+</body>
+</html>
